@@ -45,7 +45,7 @@ SOCIAL = [
 
 # Codice del meta tag di Google Search Console (solo il valore di content="…").
 GOOGLE_SITE_VERIFICATION = "HgXmCohtSAiCg1BIhbC1oZsY2eEsGnpHBuj6DyZ_4ww"
-VERSION = "5"  # cambia per forzare il ricaricamento di CSS e JS
+VERSION = "6"  # cambia per forzare il ricaricamento di CSS e JS
 
 SITE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROJECT = os.path.dirname(SITE)
@@ -213,7 +213,7 @@ def header(current=""):
 <nav class="site-nav" aria-label="Principale">
 {link("/#feste", "Feste", "feste")}
 {link("/#app", "L'app", "app")}
-{link("/#avvento", "Avvento", "avvento")}
+{link("/calendario-avvento/", "Avvento", "avvento")}
 {link("/supporto.html", "Supporto", "supporto")}
 <a class="nav-cta" href="/#scarica">Scarica</a>
 </nav>
@@ -546,6 +546,7 @@ def home():
 <li>Un <strong>promemoria alle 8</strong> ti ricorda di aprire la casella del giorno.</li>
 <li>Hai perso un giorno? Le caselle si possono recuperare fino a Natale.</li>
 </ul>
+<p style="margin-top:18px"><a class="btn" href="/calendario-avvento/">Il calendario dell'Avvento {CHRISTMAS['year']}</a></p>
 </div>
 <div class="advent reveal" data-advent aria-label="Esempio di calendario dell'Avvento" role="img">
 {doors}
@@ -750,6 +751,111 @@ def holiday_page(h):
     write(h["url"] + "index.html", page)
 
 
+# ---------- Calendario dell'Avvento ----------
+
+ADVENT_URL = "calendario-avvento/"
+
+
+def advent_page():
+    xmas = CHRISTMAS["next"][0]
+    y = xmas.year
+    first_sunday = xmas - dt.timedelta(days=(xmas.weekday() + 1) % 7 or 7) - dt.timedelta(weeks=3)
+    doors = "\n".join(
+        f'<span class="door" data-n="{n}" data-ornament="{ADVENT_ORNAMENTS[n - 1]}">{n}</span>' for n in range(1, 25))
+    dates = [
+        (first_sunday, "Prima domenica d'Avvento", "Inizia l'Avvento liturgico: quattro domeniche prima di Natale."),
+        (dt.date(y, 12, 1), "Si apre la prima casella", "Il calendario dell'Avvento parte il 1° dicembre, una casella al giorno fino alla Vigilia."),
+        (dt.date(y, 12, 8), "Immacolata", "Per tradizione, in tante case è il giorno in cui si fanno l'albero e il presepe."),
+        (dt.date(y, 12, 13), "Santa Lucia", "In alcune zone del Nord, come Bergamo, Brescia e Verona, è la notte dei doni per i bambini."),
+        (dt.date(y, 12, 24), "Vigilia di Natale", "Si apre l'ultima casella e l'albero è completo."),
+    ]
+    rows = "\n".join(
+        f'<tr><td>{d.day} {MONTHS[d.month - 1]}<br><small>{WEEKDAYS[d.weekday()]}</small></td><td style="text-align:left"><strong>{e(t)}</strong><br><small>{e(x)}</small></td></tr>'
+        for d, t, x in dates)
+    faq = [
+        (f"Quando inizia il calendario dell'Avvento {y}?",
+         f"Le caselle si aprono dal 1 al 24 dicembre {y}, una al giorno. L'Avvento liturgico invece comincia {long_date(first_sunday, year=False)}, la prima delle quattro domeniche prima di Natale."),
+        ("Il calendario dell'Avvento di Quanto Manca è gratis?",
+         "Sì. Tutte le 24 caselle sono gratuite. Sotto la casella aperta può comparire un annuncio segnalato come tale; con Plus (1,99 € una volta sola) non c'è pubblicità."),
+        ("Cosa c'è dentro le caselle?",
+         "Ogni casella contiene una tradizione di Natale, un'idea da fare in famiglia o una ricetta delle feste, e regala una decorazione per il tuo albero. La Vigilia l'albero è completo e diventa uno sfondo tutto tuo da condividere."),
+        ("Ho saltato un giorno: posso recuperare la casella?",
+         "Sì, le caselle perse si possono recuperare fino al 25 dicembre guardando un breve video, oppure gratis con Plus."),
+        ("Posso vedere il calendario dell'Avvento nella schermata Home?",
+         "Sì: aggiungi il widget di Quanto Manca e scegli il calendario dell'Avvento, con la casella di oggi in evidenza. Un promemoria alle 8 ti ricorda di aprirla."),
+    ]
+    title = f"Calendario dell'Avvento {y} sull'iPhone, gratis"
+    desc = (f"Il calendario dell'Avvento {y} per iPhone: dal 1 al 24 dicembre una casella al giorno con tradizioni, "
+            "ricette e un addobbo per il tuo albero. Gratis con Quanto Manca.")
+    crumbs = {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": APP_NAME, "item": BASE},
+            {"@type": "ListItem", "position": 2, "name": "Calendario dell'Avvento", "item": BASE + ADVENT_URL},
+        ],
+    }
+    webpage = {
+        "@context": "https://schema.org", "@type": "WebPage", "name": title, "description": desc,
+        "url": BASE + ADVENT_URL, "inLanguage": "it-IT", "isPartOf": {"@type": "WebSite", "name": APP_NAME, "url": BASE},
+    }
+    page = head(title, desc, ADVENT_URL, CHRISTMAS["og"], f"Calendario dell'Avvento {y}", [crumbs, webpage, faq_jsonld(faq)])
+    page += header("avvento")
+    page += f"""<main id="contenuto">
+<section class="h-hero" style="{style_vars(CHRISTMAS)}" data-countdown="{js_rule(CHRISTMAS['rule'])}">
+<canvas class="scene-bg" data-scene="{CHRISTMAS['scene']}" data-accent="{CHRISTMAS['accent']}" aria-hidden="true"></canvas>
+<div class="wrap split">
+<div>
+<nav class="breadcrumb" aria-label="Percorso"><a href="/">{APP_NAME}</a><span aria-hidden="true">›</span><span>Calendario dell'Avvento</span></nav>
+<p class="eyebrow">🎄 Dal 1 al 24 dicembre</p>
+<h1>Calendario dell'Avvento {y} sul tuo iPhone</h1>
+<p class="lead">Una casella al giorno, da aprire con un tocco: tradizioni di Natale, idee da fare in famiglia e ricette delle feste. Ogni casella aggiunge un addobbo al tuo albero, che la Vigilia è completo.</p>
+<p class="countdown-today" data-advent-today hidden></p>
+<div class="btn-row">{store_button()}</div>
+</div>
+<div class="advent" data-advent aria-label="Calendario dell'Avvento: le 24 caselle" role="img">
+{doors}
+</div>
+</div>
+</section>
+<div class="wrap h-body">
+<article class="prose">
+<h2>Come funziona</h2>
+<ul class="checks">
+<li>Dal 1° dicembre si apre <strong>una casella al giorno</strong>, fino alla Vigilia.</li>
+<li>Ogni casella regala una <strong>decorazione per il tuo albero</strong>: a Natale diventa uno sfondo tutto tuo da condividere.</li>
+<li>Un <strong>promemoria alle 8</strong> ti ricorda la casella del giorno, e il widget la mostra nella schermata Home.</li>
+<li>Hai perso un giorno? Le caselle si recuperano <strong>fino al 25 dicembre</strong>.</li>
+</ul>
+<h2 style="margin-top:1.4em">Domande frequenti</h2>
+<div class="faq">
+{faq_html(faq)}
+</div>
+</article>
+<aside class="side">
+<div class="side-card">
+<h2>Le date dell'Avvento {y}</h2>
+<table class="dates">
+<thead><tr><th>Data</th><th style="text-align:left">Cosa succede</th></tr></thead>
+<tbody>
+{rows}
+</tbody>
+</table>
+</div>
+<div class="app-card">
+<img src="/{CHRISTMAS['icon_src']}" alt="" width="60" height="60" loading="lazy">
+<h2>Il conto alla rovescia per Natale</h2>
+<p>Con {APP_NAME} vedi quanto manca a Natale con sfondi animati e suoni veri, come il camino che scoppietta, e i widget per la Home e il blocco schermo.</p>
+<div class="btn-row">{store_button()}<a class="btn" href="/{CHRISTMAS['url']}">Quanto manca a Natale</a></div>
+</div>
+</aside>
+</div>
+</main>
+"""
+    page += footer()
+    write(ADVENT_URL + "index.html", page)
+
+
 # ---------- Supporto, privacy, 404 ----------
 
 SUPPORT_FAQ = [
@@ -870,7 +976,7 @@ def not_found():
 
 
 def extras():
-    urls = [""] + [h["url"] for h in ORDERED] + ["supporto.html", "privacy.html"]
+    urls = [""] + [ADVENT_URL] + [h["url"] for h in ORDERED] + ["supporto.html", "privacy.html"]
     body = "\n".join(f"<url><loc>{BASE}{u}</loc></url>" for u in urls)
     write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{body}\n</urlset>\n')
     write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {BASE}sitemap.xml\n")
@@ -892,6 +998,7 @@ if __name__ == "__main__":
     home()
     for h in HOLIDAYS:
         holiday_page(h)
+    advent_page()
     support()
     privacy()
     not_found()

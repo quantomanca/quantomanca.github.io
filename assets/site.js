@@ -123,6 +123,10 @@
     each("[data-advent]", function (grid) {
       if (now.getMonth() !== 11 || now.getDate() > 24) return;
       var today = now.getDate();
+      each("[data-advent-today]", function (el) {
+        el.textContent = today === 24 ? "Oggi si apre l'ultima casella: buona Vigilia! 🎄" : "Oggi si apre la casella " + today + " di 24 🎁";
+        el.hidden = false;
+      });
       each(".door", function (door) {
         var n = +door.getAttribute("data-n");
         door.classList.toggle("open", n < today);
