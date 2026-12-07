@@ -975,6 +975,31 @@ def not_found():
     write("404.html", page)
 
 
+# Link corto per l'immagine condivisa dell'albero (app 1.4.6): quantomanca.github.io/app -> App Store
+APP_SHARE_URL = "https://apps.apple.com/app/apple-store/id6830202016?pt=128950161&ct=condivisione-qr&mt=8"
+
+
+def short_link():
+    url = e(APP_SHARE_URL)
+    write("app/index.html", f"""<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Quanto Manca su App Store</title>
+<link rel="canonical" href="{BASE}">
+<meta http-equiv="refresh" content="0; url={url}">
+<script>location.replace({json.dumps(APP_SHARE_URL)});</script>
+</head>
+<body style="font-family:system-ui,sans-serif;background:#050A1C;color:#fff;text-align:center;padding:40px 20px">
+<p>Ti sto portando su App Store…</p>
+<p><a style="color:#FFD36E" href="{url}">Scarica Quanto Manca gratis</a></p>
+</body>
+</html>
+""")
+
+
 def extras():
     urls = [""] + [ADVENT_URL] + [h["url"] for h in ORDERED] + ["supporto.html", "privacy.html"]
     body = "\n".join(f"<url><loc>{BASE}{u}</loc></url>" for u in urls)
@@ -995,6 +1020,7 @@ def extras():
 
 
 if __name__ == "__main__":
+    short_link()
     home()
     for h in HOLIDAYS:
         holiday_page(h)
