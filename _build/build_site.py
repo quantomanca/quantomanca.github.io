@@ -910,7 +910,7 @@ def privacy():
 <div class="wrap">
 <p class="eyebrow"><span class="dot"></span>Privacy</p>
 <h1>Informativa sulla privacy</h1>
-<p class="updated">Ultimo aggiornamento: 7 dicembre 2026</p>
+<p class="updated">Ultimo aggiornamento: 10 dicembre 2026</p>
 
 <div class="card">
 <p>{APP_NAME} è un'app per iPhone sviluppata da {AUTHOR} (di seguito «noi»). Questa informativa spiega quali dati vengono trattati quando usi l'app e come puoi esercitare i tuoi diritti ai sensi del Regolamento (UE) 2016/679 (GDPR).</p>
@@ -921,11 +921,13 @@ def privacy():
 <ul>
 <li><strong>Foto:</strong> se scegli una foto o un album di Foto come sfondo, l'app legge quelle immagini solo per mostrarle sul tuo schermo. Le immagini non lasciano il dispositivo.</li>
 <li><strong>Notifiche:</strong> i promemoria del calendario dell'Avvento sono notifiche locali, programmate sul tuo iPhone.</li>
-<li><strong>Fotocamera:</strong> se la attivi per la chiamata di Babbo Natale, l'immagine si vede solo nel piccolo riquadro sul tuo schermo. Non viene registrata, salvata né inviata.</li>
+<li><strong>Fotocamera:</strong> se la attivi per la chiamata di Babbo Natale, l'immagine della fotocamera (anteriore o posteriore) si vede solo sul tuo schermo. Non viene registrata né inviata.</li>
+<li><strong>Foto della chiamata:</strong> durante la chiamata di Babbo Natale puoi toccare il pulsante di scatto per salvare una foto della chiamata nella tua libreria Foto, solo dopo aver dato a iOS il permesso di aggiungere foto. L'app può solo aggiungere la foto: non vede la tua libreria. La foto non viene inviata a noi né ad altri.</li>
 </ul>
 
 <h2>Chiama Babbo Natale</h2>
-<p>Dalla versione 1.4.6 puoi preparare una videochiamata simulata con Babbo Natale. Il nome del bambino, il regalo e le altre scelte che inserisci restano solo nella memoria dell'iPhone per la durata della chiamata: non vengono salvati né inviati a noi o ad altri, e non finiscono nelle statistiche né nella pubblicità. Il microfono non viene usato. La voce di Babbo Natale è stata generata in anticipo con l'intelligenza artificiale ed è contenuta nell'app: durante la chiamata non viene inviato nulla a servizi di intelligenza artificiale. Dalla preparazione alla fine della chiamata non compaiono pubblicità né proposte di acquisto. Le statistiche anonime registrano solo che una chiamata è stata aperta, preparata e conclusa, senza nessun dato del bambino.</p>
+<p>Dalla versione 1.4.6, dal 1° al 25 dicembre e con l'app in italiano, puoi preparare una videochiamata simulata con Babbo Natale. Il nome del bambino, i regali della letterina (fino a 3) e le altre scelte che inserisci restano solo nella memoria dell'iPhone per la durata della chiamata: non vengono salvati né inviati a noi o ad altri, e non finiscono nelle statistiche né nella pubblicità. Nomi e regali vengono riconosciuti direttamente sul telefono, confrontandoli con un elenco contenuto nell'app. Il microfono non viene usato. La fotocamera (anteriore o posteriore), se la attivi, si vede solo sullo schermo e non viene registrata né inviata; se tocchi il pulsante di scatto, una foto della chiamata viene salvata solo nella tua libreria Foto, con il tuo permesso, e non viene inviata a noi né ad altri. La voce di Babbo Natale è stata generata in anticipo con l'intelligenza artificiale ed è contenuta nell'app: durante la chiamata non viene inviato nulla a servizi di intelligenza artificiale né ad altri servizi.</p>
+<p>Senza {APP_NAME} Plus, prima di ogni chiamata c'è un breve video pubblicitario di Google AdMob (vedi sotto); con Plus il video non c'è. A Google AdMob non arriva nessun dato del bambino. Dopo il video, dalla preparazione alla fine della chiamata, non compaiono pubblicità né proposte di acquisto. Le statistiche anonime registrano solo che una chiamata è stata aperta, preparata, accettata e conclusa e come è andato il video, senza nessun dato del bambino.</p>
 
 <h2>Pubblicità (Google AdMob)</h2>
 <p>La versione gratuita mostra video pubblicitari facoltativi e, nel calendario dell'Avvento, un annuncio nativo sotto la casella aperta, segnalato dall'etichetta «Annuncio». Gli annunci sono forniti da Google AdMob, un servizio di Google Ireland Limited. Per mostrare gli annunci, misurarne l'efficacia e prevenire frodi, Google può raccogliere: identificatori del dispositivo, posizione approssimativa (dedotta dall'indirizzo IP), interazioni con gli annunci, dati di diagnostica e prestazioni.</p>
@@ -941,7 +943,7 @@ def privacy():
 <p>Il sito è ospitato da GitHub Pages (GitHub, Inc.), che può registrare dati tecnici come l'indirizzo IP per motivi di sicurezza. Il sito non usa cookie, strumenti di analisi né caratteri o script di altri servizi.</p>
 
 <h2>Minori</h2>
-<p>{APP_NAME} è un'app per tutta la famiglia ma non è rivolta specificamente ai bambini. Le funzioni pensate per giocare con loro, come la chiamata di Babbo Natale, le prepara un adulto dopo un controllo per i genitori.</p>
+<p>{APP_NAME} è un'app per tutta la famiglia ma non è rivolta specificamente ai bambini. Le funzioni pensate per giocare con loro, come la chiamata di Babbo Natale, le prepara un adulto, e dallo squillo alla fine della chiamata non compaiono pubblicità né proposte di acquisto.</p>
 
 <h2>Base giuridica e conservazione</h2>
 <p>Il trattamento dei dati per la pubblicità si basa sul tuo consenso, che puoi revocare in qualsiasi momento. Noi non conserviamo dati personali; per i dati raccolti da Google valgono i tempi indicati nelle sue norme.</p>
