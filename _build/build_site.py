@@ -45,7 +45,7 @@ SOCIAL = [
 
 # Codice del meta tag di Google Search Console (solo il valore di content="…").
 GOOGLE_SITE_VERIFICATION = "HgXmCohtSAiCg1BIhbC1oZsY2eEsGnpHBuj6DyZ_4ww"
-VERSION = "6"  # cambia per forzare il ricaricamento di CSS e JS
+VERSION = "7"  # cambia per forzare il ricaricamento di CSS e JS
 
 SITE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROJECT = os.path.dirname(SITE)
@@ -149,9 +149,9 @@ QUOTES = load_quotes()
 ICON_STORE = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 18.5h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
 
 
-def store_button(extra=""):
+def store_button(extra="", label="Scarica gratis su App Store"):
     if APP_STORE_URL:
-        return f'<a class="btn btn-primary {extra}" href="{e(APP_STORE_CAMPAIGN_URL or APP_STORE_URL)}">{ICON_STORE}Scarica gratis su App Store</a>'
+        return f'<a class="btn btn-primary {extra}" href="{e(APP_STORE_CAMPAIGN_URL or APP_STORE_URL)}">{ICON_STORE}{e(label)}</a>'
     return f'<span class="btn btn-soon {extra}" role="note">{ICON_STORE}<span><small>Per iPhone</small>Presto su App Store</span></span>'
 
 
@@ -214,6 +214,7 @@ def header(current=""):
 {link("/#feste", "Feste", "feste")}
 {link("/#app", "L'app", "app")}
 {link("/calendario-avvento/", "Avvento", "avvento")}
+{link("/videochiamata-babbo-natale/", "Babbo Natale", "babbo")}
 {link("/supporto.html", "Supporto", "supporto")}
 <a class="nav-cta" href="/#scarica">Scarica</a>
 </nav>
@@ -546,7 +547,7 @@ def home():
 <li>Un <strong>promemoria alle 8</strong> ti ricorda di aprire la casella del giorno.</li>
 <li>Hai perso un giorno? Le caselle si possono recuperare fino a Natale.</li>
 </ul>
-<p style="margin-top:18px"><a class="btn" href="/calendario-avvento/">Il calendario dell'Avvento {CHRISTMAS['year']}</a></p>
+<div class="btn-row" style="margin-top:18px"><a class="btn" href="/calendario-avvento/">Il calendario dell'Avvento {CHRISTMAS['year']}</a><a class="btn" href="/videochiamata-babbo-natale/">La videochiamata simulata con Babbo Natale</a></div>
 </div>
 <div class="advent reveal" data-advent aria-label="Esempio di calendario dell'Avvento" role="img">
 {doors}
@@ -666,6 +667,9 @@ def holiday_page(h):
     rows = "\n".join(
         f"<tr><td>{d.year}</td><td>{d.day} {MONTHS[d.month - 1]}</td><td>{WEEKDAYS[d.weekday()]}</td></tr>" for d in h["next"][:6])
     story = "\n".join(f"<p>{e(p)}</p>" for p in h["story"])
+    if h["id"] == "natale":
+        story += (f'\n<p>Dal 1° al 25 dicembre, nell\'app {APP_NAME} c\'è anche la '
+                  f'<a href="/{VIDEOCALL_URL}">videochiamata simulata con Babbo Natale</a>, in italiano e con voce generata con IA.</p>')
     others = [o for o in ORDERED if o is not h]
     cards = "\n".join(holiday_card(o) for o in others)
 
@@ -827,6 +831,7 @@ def advent_page():
 <li>Un <strong>promemoria alle 8</strong> ti ricorda la casella del giorno, e il widget la mostra nella schermata Home.</li>
 <li>Hai perso un giorno? Le caselle si recuperano <strong>fino al 25 dicembre</strong>.</li>
 </ul>
+<p>Dal 1° al 25 dicembre, nell'app c'è anche la <a href="/{VIDEOCALL_URL}">videochiamata simulata con Babbo Natale</a>, con voce generata con IA: la trovi sotto il calendario dell'Avvento.</p>
 <h2 style="margin-top:1.4em">Domande frequenti</h2>
 <div class="faq">
 {faq_html(faq)}
@@ -854,6 +859,129 @@ def advent_page():
 """
     page += footer()
     write(ADVENT_URL + "index.html", page)
+
+
+# ---------- Videochiamata simulata con Babbo Natale ----------
+
+VIDEOCALL_URL = "videochiamata-babbo-natale/"
+
+# I fatti vengono da Marketing/App Store/METADATI-1.4.6.md e dal codice dell'app (Shared/SantaCall, Widgetfeste/BabboNatale):
+# 342 nomi nella voce, fino a 3 regali, dal 1° al 25 dicembre, il 24 e il 25 la chiamata cambia, solo in italiano.
+VIDEOCALL_FAQ = [
+    ("Babbo Natale dice il nome di mio figlio?",
+     "Sì, se il nome è tra i 342 nomi della sua voce, che comprendono anche diminutivi e nomi stranieri. Mentre prepari la chiamata vedi subito se c'è e puoi ascoltare il saluto. Se il nome non c'è, Babbo Natale lo chiama con affetto «piccolo mio» o «piccola mia»."),
+    ("Babbo Natale parla dei regali della letterina?",
+     "Puoi scrivere fino a 3 regali. L'app li cerca in un elenco già pronto e ti mostra subito che cosa dirà Babbo Natale. Un regalo che la sua voce non dice ancora diventa «il tuo regalo speciale». Babbo Natale dice di conoscere i desideri del tuo bambino, senza promettere di portarli. Se preferisci, scegli «Sorpresa» e i regali non li nomina. Il 25 dicembre la domanda sui regali non c'è."),
+    ("Quanto costa chiamare Babbo Natale?",
+     "La videochiamata simulata è gratis, con un video pubblicitario prima di ogni chiamata. Con <strong>Quanto Manca Plus</strong> chiami quando vuoi, senza video: si acquista una volta sola, senza abbonamento. Dallo squillo alla fine della chiamata non c'è pubblicità."),
+    ("Quando si può chiamare Babbo Natale?",
+     "Dal 1° al 25 dicembre, con l'app in italiano. Nella schermata principale di Quanto Manca tocca «Chiama Babbo Natale», sotto il calendario dell'Avvento. Il 24 e il 25 dicembre la chiamata cambia. Dal 26 dicembre Babbo Natale va in vacanza e ci si risente il prossimo dicembre."),
+    ("Serve internet?",
+     "La voce e le animazioni di Babbo Natale sono già dentro l'app, e durante la chiamata non viene inviato nessun dato del tuo bambino. Senza Plus, però, serve la connessione per il video pubblicitario prima della chiamata. Con Quanto Manca Plus il video non c'è."),
+    ("Funziona su Android?",
+     "Per ora no. Quanto Manca c'è solo per iPhone, con iOS 17 o successivo."),
+    ("Si può fare una foto durante la chiamata?",
+     "Sì. Con il pulsante bianco di scatto salvi una foto della chiamata, con Babbo Natale e il riquadro della fotocamera, nella tua libreria Foto. La prima volta l'iPhone ti chiede il permesso di aggiungere foto. L'app non vede la tua libreria e la foto non viene inviata a nessuno."),
+]
+
+
+def videocall_page():
+    title = "Videochiamata simulata con Babbo Natale | Quanto Manca"
+    desc = ("Videochiamata simulata con Babbo Natale: saluta tuo figlio per nome, se è tra gli oltre 300 della sua voce, "
+            "e parla della letterina. Voce generata con IA.")
+    facts = [
+        ("Quando", "Dal 1° al 25 dicembre"),
+        ("Lingua", "Italiano"),
+        ("Nomi nella voce", "342"),
+        ("Regali", "Fino a 3 della letterina (non il 25)"),
+        ("Squillo", "Tra 10 secondi, 1 minuto o 5 minuti"),
+        ("Il 24 e il 25", "La chiamata cambia"),
+    ]
+    rows = "\n".join(f'<tr><td style="text-align:left"><strong>{e(k)}</strong></td><td style="text-align:left">{e(v)}</td></tr>'
+                     for k, v in facts)
+    crumbs = {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": APP_NAME, "item": BASE},
+            {"@type": "ListItem", "position": 2, "name": "Videochiamata simulata con Babbo Natale", "item": BASE + VIDEOCALL_URL},
+        ],
+    }
+    webpage = {
+        "@context": "https://schema.org", "@type": "WebPage", "name": title, "description": desc,
+        "url": BASE + VIDEOCALL_URL, "inLanguage": "it-IT", "isPartOf": {"@type": "WebSite", "name": APP_NAME, "url": BASE},
+    }
+    button = store_button(label="Scarica Quanto Manca su App Store")
+    page = head(title, desc, VIDEOCALL_URL, CHRISTMAS["og"], "Videochiamata simulata con Babbo Natale",
+                [crumbs, webpage, faq_jsonld(VIDEOCALL_FAQ)])
+    page += header("babbo")
+    page += f"""<main id="contenuto">
+<section class="h-hero" style="{style_vars(CHRISTMAS)}">
+<canvas class="scene-bg" data-scene="{CHRISTMAS['scene']}" data-accent="{CHRISTMAS['accent']}" aria-hidden="true"></canvas>
+<div class="wrap h-hero-grid">
+<div>
+<nav class="breadcrumb" aria-label="Percorso"><a href="/">{APP_NAME}</a><span aria-hidden="true">›</span><span>Videochiamata simulata con Babbo Natale</span></nav>
+<p class="eyebrow">Dal 1° al 25 dicembre, su iPhone</p>
+<h1>La videochiamata simulata con Babbo Natale, in italiano</h1>
+<p class="lead">Con {APP_NAME}, Babbo Natale chiama il tuo bambino dentro l'app, sul tuo iPhone. Lo saluta per nome, se il nome è tra gli oltre 300 della sua voce, e gli parla della sua letterina. È una videochiamata simulata, con un Babbo Natale disegnato e animato e una voce generata con IA. È gratis, con un video pubblicitario prima di ogni chiamata.</p>
+<div class="btn-row">{button}</div>
+</div>
+<img class="h-hero-shot" src="/assets/img/babbo-chiamata.jpg" alt="Babbo Natale disegnato e animato durante la videochiamata simulata" width="240" height="521">
+</div>
+</section>
+<div class="wrap h-body">
+<article class="prose">
+<h2>Come funziona</h2>
+<ul class="checks">
+<li><strong>1. Scrivi il nome e i regali.</strong> Scrivi il nome di tuo figlio e fino a 3 regali della sua letterina. L'app li riconosce sul telefono, in un elenco già pronto, e ti mostra subito che cosa dirà Babbo Natale.</li>
+<li><strong>2. Scegli quando squilla.</strong> Rispondi a tre domande: se è stato bravo, se ci sono altri bambini vicino e se accendere la fotocamera. Poi scegli tra quanto squilla: 10 secondi, 1 minuto o 5 minuti.</li>
+<li><strong>3. Babbo Natale chiama dentro l'app.</strong> Tieni aperta l'app. Arriva la chiamata di Babbo Natale: rispondi con «Accetta» e chiudi quando vuoi con «Riaggancia».</li>
+</ul>
+<h2 style="margin-top:1.4em">Cosa dice Babbo Natale</h2>
+<ul class="checks">
+<li><strong>Il nome di tuo figlio</strong>, se è tra gli oltre 300 nomi della sua voce. Se non c'è, lo chiama con affetto «piccolo mio» o «piccola mia».</li>
+<li><strong>La letterina.</strong> Apre il suo grande libro e parla dei desideri del tuo bambino. Un regalo che la sua voce non dice ancora diventa «il tuo regalo speciale».</li>
+<li><strong>Il Polo Nord.</strong> Racconta del Polo Nord e lascia al tuo bambino il tempo di rispondere. Quando Babbo Natale ascolta in silenzio, un tocco sullo schermo lo fa continuare.</li>
+<li><strong>Il 24 e il 25 dicembre la chiamata cambia</strong>, con parole nuove per la Vigilia e per il giorno di Natale. Il 25 non serve scrivere i regali.</li>
+</ul>
+<h2 style="margin-top:1.4em">Privacy e sicurezza</h2>
+<ul class="checks">
+<li>Il nome, i regali e le altre scelte <strong>restano solo sul tuo telefono</strong>, e solo finché dura la chiamata.</li>
+<li>Il <strong>microfono non viene usato</strong>.</li>
+<li>La <strong>fotocamera è facoltativa</strong>. Se la accendi, l'immagine si vede solo sullo schermo e non viene registrata.</li>
+<li>Con il pulsante di scatto puoi salvare una <strong>foto della chiamata</strong> nella tua libreria Foto, e solo lì.</li>
+<li>Si comincia subito, <strong>senza creare un account</strong>.</li>
+<li>Dallo squillo alla fine della chiamata <strong>non c'è pubblicità</strong>.</li>
+</ul>
+<p>Tutti i dettagli sono nell'<a href="/privacy.html">informativa sulla privacy</a>.</p>
+<h2 style="margin-top:1.4em">Quanto costa</h2>
+<p>La videochiamata simulata è gratis, con un video pubblicitario prima di ogni chiamata. Con {APP_NAME} Plus chiami quando vuoi, senza video. Plus si acquista una volta sola, senza abbonamento.</p>
+<h2 style="margin-top:1.4em">Domande frequenti</h2>
+<div class="faq">
+{faq_html(VIDEOCALL_FAQ)}
+</div>
+</article>
+<aside class="side">
+<div class="side-card">
+<h2>In breve</h2>
+<table class="dates">
+<tbody>
+{rows}
+</tbody>
+</table>
+</div>
+<div class="app-card">
+<img src="/{CHRISTMAS['icon_src']}" alt="" width="60" height="60" loading="lazy">
+<h2>Babbo Natale ti aspetta nell'app</h2>
+<p>In {APP_NAME} trovi «Chiama Babbo Natale» sotto il calendario dell'Avvento, insieme al conto alla rovescia per Natale.</p>
+<div class="btn-row">{button}<a class="btn" href="/{ADVENT_URL}">Il calendario dell'Avvento</a></div>
+</div>
+</aside>
+</div>
+</main>
+"""
+    page += footer()
+    write(VIDEOCALL_URL + "index.html", page)
 
 
 # ---------- Supporto, privacy, 404 ----------
@@ -1007,7 +1135,7 @@ def short_link():
 
 
 def extras():
-    urls = [""] + [ADVENT_URL] + [h["url"] for h in ORDERED] + ["supporto.html", "privacy.html"]
+    urls = [""] + [ADVENT_URL, VIDEOCALL_URL] + [h["url"] for h in ORDERED] + ["supporto.html", "privacy.html"]
     body = "\n".join(f"<url><loc>{BASE}{u}</loc></url>" for u in urls)
     write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{body}\n</urlset>\n')
     write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {BASE}sitemap.xml\n")
@@ -1031,6 +1159,7 @@ if __name__ == "__main__":
     for h in HOLIDAYS:
         holiday_page(h)
     advent_page()
+    videocall_page()
     support()
     privacy()
     not_found()
